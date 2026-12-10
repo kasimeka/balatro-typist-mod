@@ -53,8 +53,6 @@ end
 local function get_clickable_start_button()
   local start_button = tu.dig(get_seed_row(), { "parent", "children", 2 })
   if not start_button then return end
-  -- steamodded's run setup opens a frame before it sets the viewed deck, and the game's check reads it unguarded
-  if not tu.dig(G, { "GAME", "viewed_back", "effect", "center" }) then return end
 
   G.FUNCS.can_start_run(start_button)
   return start_button.config.button == "start_setup_run" and start_button
@@ -75,9 +73,23 @@ local tab_handler = tabs.make_handler(function()
   }
 end)
 
+-- steamodded replaces the vanilla new run tab with its own pages, which never set G.GAME.viewed_back and reuse the
+-- vanilla seed row's id, so the vanilla start path would start a run from stale choices or crash on a nil deck.
+-- its next button turns into the play button on the last page, and has no button while the page can't continue.
+local function handle_smods_run_select(next_button, key)
+  if not (key == layout.proceed or key == layout.enter) then return false end
+
+  local action = next_button.config.button
+  if action then G.FUNCS[action](next_button) end
+  return true
+end
+
 M.handle = function(key, held_keys)
   if tab_handler(key, held_keys) then return true end
   if not is_new_run() then return false end
+
+  local smods_next_button = G.OVERLAY_MENU:get_UIE_by_ID("next_selection")
+  if smods_next_button then return handle_smods_run_select(smods_next_button, key) end
 
   if key == layout.menu_nav.seed then
     local toggle = get_seed_toggle()
