@@ -53,6 +53,8 @@ end
 local function get_clickable_start_button()
   local start_button = tu.dig(get_seed_row(), { "parent", "children", 2 })
   if not start_button then return end
+  -- steamodded's run setup opens a frame before it sets the viewed deck, and the game's check reads it unguarded
+  if not tu.dig(G, { "GAME", "viewed_back", "effect", "center" }) then return end
 
   G.FUNCS.can_start_run(start_button)
   return start_button.config.button == "start_setup_run" and start_button
