@@ -1,0 +1,9 @@
+{
+    "name": "typist",
+    "version_number": "2.3.1",
+    "website_url": "https://github.com/kasimeka/balatro-typist-mod",
+    "description": "Fully keyboard-driven UX with keybindings for (almost) every game action.",
+    "dependencies": [
+        "Thunderstore-lovely-0.6.0"
+    ]
+}
