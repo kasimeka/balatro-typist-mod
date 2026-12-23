@@ -35,6 +35,10 @@ local function try_play_or_discard_from_buttons(key)
 end
 
 local function cheat_layer(key, held_keys)
+  if multiplayer_compat.in_session() then
+    try_play_or_discard_from_buttons(key)
+    return
+  end
   if key == layout.cheat.best_hand then
     best_hand(held_keys[layout.cheat.reverse_left] or held_keys[layout.cheat.reverse_right])
   elseif key == layout.cheat.best_flush then
@@ -82,7 +86,7 @@ M[G.STATES.SELECTING_HAND] = function(key, held_keys)
     G.hand:__typist_toggle_card_by_index(layout.free_select_map[key])
   elseif try_play_or_discard_from_buttons(key) then
   elseif key == layout.hand.invert_selection then
-    hand.invert_selection()
+    if not multiplayer_compat.in_session() then hand.invert_selection() end
   elseif key == layout.hand.deselect_all then
     G.hand:unhighlight_all()
     play_sound("cardSlide2", nil, 0.3)
@@ -100,7 +104,7 @@ M[G.STATES.SELECTING_HAND] = function(key, held_keys)
   elseif key == layout.hand.sort_by_suit then
     G.FUNCS.sort_hand_suit(nil)
   elseif key == layout.hand.reorder_by_enhancements then
-    hand.reorder_by_enhancements()
+    if not multiplayer_compat.in_session() then hand.reorder_by_enhancements() end
   end
 end
 
@@ -159,9 +163,9 @@ M[G.STATES.BLIND_SELECT] = function(key)
 
   -- skip blind
   elseif key == layout.skip then
-    G.FUNCS.skip_blind(
-      G.blind_select_opts[string.lower(G.GAME.blind_on_deck)]:get_UIE_by_ID("blind_extras")
-    )
+    local panel = G.blind_select_opts[string.lower(G.GAME.blind_on_deck)]
+    if multiplayer_compat.in_session() and not panel:get_UIE_by_ID("tag_container") then return end
+    G.FUNCS.skip_blind(panel:get_UIE_by_ID("blind_extras"))
 
   -- reroll boss
   elseif key == layout.reroll then
