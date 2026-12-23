@@ -163,9 +163,9 @@ M[G.STATES.BLIND_SELECT] = function(key)
 
   -- skip blind
   elseif key == layout.skip then
-    local panel = G.blind_select_opts[string.lower(G.GAME.blind_on_deck)]
-    if multiplayer_compat.in_session() and not panel:get_UIE_by_ID("tag_container") then return end
-    G.FUNCS.skip_blind(panel:get_UIE_by_ID("blind_extras"))
+    G.FUNCS.skip_blind(
+      G.blind_select_opts[string.lower(G.GAME.blind_on_deck)]:get_UIE_by_ID("blind_extras")
+    )
 
   -- reroll boss
   elseif key == layout.reroll then

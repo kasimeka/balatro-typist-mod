@@ -10,15 +10,12 @@ local tu = require("typist.lib.tblutils")
 
 local layout = require("typist.mod.layout")
 
-local multiplayer_compat = require("typist.compat.multiplayer")
-
 local last_drag = { pos = {} }
 -- drag a card out of its area into the center of the screen (a bit above jimbo)
 -- for only one card at a time, intended to counter the Amber Acorn boss, where
 -- a player can snatch their best xmult joker away to prevent it from getting
 -- shuffled out of place
 local function unacorn_card(card, held_keys)
-  if multiplayer_compat.in_session() then return end
   if not G.E_MANAGER or (last_drag.e and not last_drag.e.complete) then return end
 
   -- tag blocks use/sale until the card is dropped (see guard on `__typist_unacorned` below)
@@ -33,7 +30,7 @@ local function unacorn_card(card, held_keys)
     trigger = "immediate",
     blocking = false,
     func = function()
-      local card_dropped = not held_keys[layout.unacorn_card] or multiplayer_compat.in_session()
+      local card_dropped = not held_keys[layout.unacorn_card]
       if card_dropped then
         card.__typist_unacorned = nil
         card.states.drag.is = false
@@ -81,10 +78,6 @@ return function(area, key, held_keys)
 
   -- sell the card if possible
   if key == layout.dismiss then
-    if multiplayer_compat.in_session() then
-      G.FUNCS.can_sell_card(e)
-      if not e.config.button then return true end
-    end
     if highlighted_card:can_sell_card() then
       highlighted_card:sell_card()
       for _, j in ipairs(G.jokers.cards) do
