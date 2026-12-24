@@ -114,3 +114,7 @@ https://github.com/user-attachments/assets/2272acc2-e0e3-469f-adf7-2c4b19b38c1b
 - redesign arcana and spectral packs UX, hand manipulation in these screens is a bit clunky due to the need for `shift+/` for cardarea multiselect
 - use the controller UI to display keybind hints  
   ![controller hints UI, shows the game's discard button with a "Y" written on it](https://raw.githubusercontent.com/janw4ld/balatro-typist-mod/main/assets/controller-hints.png)
+
+## support
+
+if typist is useful to you, you can support its development on [GitHub Sponsors](https://github.com/sponsors/kasimeka).
