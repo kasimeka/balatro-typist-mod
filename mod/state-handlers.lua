@@ -35,10 +35,6 @@ local function try_play_or_discard_from_buttons(key)
 end
 
 local function cheat_layer(key, held_keys)
-  if multiplayer_compat.in_session() then
-    try_play_or_discard_from_buttons(key)
-    return
-  end
   if key == layout.cheat.best_hand then
     best_hand(held_keys[layout.cheat.reverse_left] or held_keys[layout.cheat.reverse_right])
   elseif key == layout.cheat.best_flush then
@@ -78,15 +74,19 @@ M[G.STATES.SELECTING_HAND] = function(key, held_keys)
     })
   end
 
-  if held_keys[layout.cheat.leader_right] or held_keys[layout.cheat.leader_left] then
+  local in_mp = multiplayer_compat.in_session()
+  if
+    not in_mp
+    and (held_keys[layout.cheat.leader_right] or held_keys[layout.cheat.leader_left])
+  then
     cheat_layer(key, held_keys)
 
   -- toggle card by position in hand
   elseif layout.free_select_map[key] then
     G.hand:__typist_toggle_card_by_index(layout.free_select_map[key])
   elseif try_play_or_discard_from_buttons(key) then
-  elseif key == layout.hand.invert_selection then
-    if not multiplayer_compat.in_session() then hand.invert_selection() end
+  elseif key == layout.hand.invert_selection and not in_mp then
+    hand.invert_selection()
   elseif key == layout.hand.deselect_all then
     G.hand:unhighlight_all()
     play_sound("cardSlide2", nil, 0.3)
@@ -103,8 +103,8 @@ M[G.STATES.SELECTING_HAND] = function(key, held_keys)
     G.FUNCS.sort_hand_value(nil)
   elseif key == layout.hand.sort_by_suit then
     G.FUNCS.sort_hand_suit(nil)
-  elseif key == layout.hand.reorder_by_enhancements then
-    if not multiplayer_compat.in_session() then hand.reorder_by_enhancements() end
+  elseif key == layout.hand.reorder_by_enhancements and not in_mp then
+    hand.reorder_by_enhancements()
   end
 end
 
