@@ -74,14 +74,18 @@ M[G.STATES.SELECTING_HAND] = function(key, held_keys)
     })
   end
 
-  if held_keys[layout.cheat.leader_right] or held_keys[layout.cheat.leader_left] then
+  local in_mp = multiplayer_compat.in_session()
+  if
+    not in_mp
+    and (held_keys[layout.cheat.leader_right] or held_keys[layout.cheat.leader_left])
+  then
     cheat_layer(key, held_keys)
 
   -- toggle card by position in hand
   elseif layout.free_select_map[key] then
     G.hand:__typist_toggle_card_by_index(layout.free_select_map[key])
   elseif try_play_or_discard_from_buttons(key) then
-  elseif key == layout.hand.invert_selection then
+  elseif key == layout.hand.invert_selection and not in_mp then
     hand.invert_selection()
   elseif key == layout.hand.deselect_all then
     G.hand:unhighlight_all()
@@ -99,7 +103,7 @@ M[G.STATES.SELECTING_HAND] = function(key, held_keys)
     G.FUNCS.sort_hand_value(nil)
   elseif key == layout.hand.sort_by_suit then
     G.FUNCS.sort_hand_suit(nil)
-  elseif key == layout.hand.reorder_by_enhancements then
+  elseif key == layout.hand.reorder_by_enhancements and not in_mp then
     hand.reorder_by_enhancements()
   end
 end
